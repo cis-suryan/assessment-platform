@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 750px;">
+
+    {% include "hiring/wizard_progress.html" with step=1 %}
+
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">Step 1 — Campaign Information</h2>
+        <p class="text-muted">Create a hiring campaign by filling the fields below.</p>
+    </div>
+
+    <div class="card shadow-lg border-0 p-5 rounded-4">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- TITLE -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Title</label>
+                <input type="text" name="title"
+                       class="form-control form-control-lg"
+                       placeholder="e.g., Python Developer Hiring"
+                       required>
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Description</label>
+                <textarea name="description"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Optional description about this hiring campaign"></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <label class="form-label fw-semibold">Start Date</label>
+                    <input type="date" name="start_date" class="form-control form-control-lg" required>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <label class="form-label fw-semibold">End Date</label>
+                    <input type="date" name="end_date" class="form-control form-control-lg" required>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <button class="btn btn-primary btn-lg px-5">Next →</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

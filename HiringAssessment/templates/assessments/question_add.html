@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<style>
+    .page-container {
+        max-width: 750px;
+        margin: auto;
+        padding-top: 35px;
+    }
+
+    .header-card {
+        background: #ffffff;
+        padding: 22px 30px;
+        border-radius: 12px;
+        box-shadow: 0 7px 18px rgba(0,0,0,0.07);
+        margin-bottom: 25px;
+        border: 1px solid #e3e3e3;
+    }
+
+    .question-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        border: 1px solid #ececec;
+        margin-bottom: 30px;
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .option-box {
+        background: #f8f9fa;
+        border: 1px solid #dadada;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+</style>
+
+<div class="page-container">
+
+    <div class="header-card">
+        <h3 class="mb-1">{{ assessment.title }}</h3>
+        <p class="text-muted mb-0">Add a new question</p>
+    </div>
+
+    <div class="question-card">
+        <form method="post">
+            {% csrf_token %}
+
+            <h4 class="section-title">Question</h4>
+            {{ question_form|crispy }}
+
+            <hr>
+
+            <h5 class="section-title">Options</h5>
+            {{ option_formset.management_form }}
+
+            {% for form in option_formset %}
+                <div class="option-box">
+                    {{ form.text|as_crispy_field }}
+                    {{ form.is_correct|as_crispy_field }}
+                </div>
+            {% endfor %}
+
+            <button class="btn btn-primary w-100 mt-3">Save Question</button>
+        </form>
+
+        <a href="{% url 'assessments:edit' assessment.id %}" class="btn btn-secondary w-100 mt-3">
+            Back to Edit Assessment
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

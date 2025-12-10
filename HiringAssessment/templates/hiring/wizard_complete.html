@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 700px;">
+
+    <h3 class="fw-bold text-success mb-4">
+        Your Hiring Campaign Is Ready!
+    </h3>
+
+    <p class="text-muted">
+        Click below to save and activate your campaign.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-primary px-5 py-2">
+            Save Campaign
+        </button>
+    </form>
+
+</div>
+{% endblock %}

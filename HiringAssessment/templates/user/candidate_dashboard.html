@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+.dashboard-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.test-card {
+    border-radius: 14px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    transition: transform .15s ease;
+}
+.test-card:hover {
+    transform: translateY(-3px);
+}
+
+.badge-status {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.empty-box {
+    background: #f8f9fa;
+    padding: 40px;
+    border-radius: 12px;
+    border: 1px dashed #cfcfcf;
+    text-align: center;
+    color: #777;
+}
+
+
+/* Fix long title */
+.test-card h5 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;      /* max 2 lines */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-wrap: break-word;
+}
+
+/* Fix long description */
+.test-card p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;      /* limit description to 2 lines */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-wrap: break-word;
+}
+
+/* Prevent overflowing long continuous text */
+.test-card {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+
+
+</style>
+
+<div class="container mt-4" style="max-width: 950px;">
+
+    <h2 class="dashboard-title mb-4">My Assessments</h2>
+    {% if msg %}
+    <div class="alert alert-warning">
+        {{ msg }}
+    </div>
+    {% endif %}
+
+    <!-- PENDING TESTS -->
+    <h4 class="mb-3 text-primary fw-bold">Pending Tests</h4>
+
+    <div class="row g-4 mb-5">
+
+        {% if pending %}
+            {% for item in pending %}
+            <div class="col-md-6">
+                <div class="test-card">
+
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="fw-semibold">{{ item.campaign.title }}</h5>
+
+                        <span class="badge-status bg-warning text-dark">
+                            Pending
+                        </span>
+                    </div>
+
+                    <p class="text-muted small mb-2">{{ item.campaign.description|truncatewords:15 }}</p>
+
+                    <p class="text-muted small mb-3">
+                        <strong>Deadline:</strong> {{ item.campaign.end_date|date:"M d, Y" }}
+                    </p>
+
+                    <!-- <a href="{% url 'hiring:start-test' item.id %}" 
+                       class="btn btn-primary w-100 fw-semibold">
+                        Start Test →
+                    </a> -->
+                    <a href="{% url 'hiring:candidate-instructions' item.id %}" 
+                        class="btn btn-primary w-100 fw-semibold">
+                            Start Test →
+                    </a>
+
+                </div>
+            </div>
+            {% endfor %}
+
+        {% else %}
+            <div class="empty-box">
+                <img src="{% static 'icons/empty-folder.svg' %}" width="60" class="mb-3">
+                <p>No pending tests assigned.</p>
+            </div>
+        {% endif %}
+    </div>
+
+
+    <!-- COMPLETED TESTS -->
+    <h4 class="mt-4 mb-3 text-success fw-bold">Completed Tests</h4>
+
+    <div class="row g-4">
+        {% if completed %}
+            {% for item in completed %}
+            <div class="col-md-6">
+                <div class="test-card">
+
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="fw-semibold">{{ item.campaign.title }}</h5>
+
+                        <span class="badge-status bg-success text-white">
+                            Completed
+                        </span>
+                    </div>
+
+                    <p class="text-muted small mb-3">
+                        Completed on {{ item.completed_at|date:"M d, Y H:i" }}
+                    </p>
+
+
+
+                </div>
+            </div>
+            {% endfor %}
+
+        {% else %}
+            <div class="empty-box">
+                <img src="{% static 'icons/checked.svg' %}" width="55" class="mb-3">
+                <p>No tests completed yet.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

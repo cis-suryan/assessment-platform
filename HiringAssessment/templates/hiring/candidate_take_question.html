@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+{% load dict_tags %}
+{% block content %}
+<style>
+.layout { display:flex; gap:20px; align-items:flex-start; }
+.sidebar { width:280px; padding:18px; border-radius:10px; background:#fafafa; box-shadow:0 4px 12px rgba(0,0,0,0.04); }
+.question-box { flex:1; padding:22px; background:#fff; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.06); }
+.q-number { width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:6px; margin:4px; font-weight:bold; cursor:pointer; }
+.answered { background:#0d6efd; color:#fff; }
+.not-answered { background:#e9ecef; color:#333; }
+.marked { background:#ffc107; color:#000; }
+.current { outline:3px solid #198754; }
+.timer { font-weight:700; }
+</style>
+
+
+<div class="row">    
+    <div class="col-6  mb-3">
+      <h5 class="mb-1 fw-bold">{{ assessment.title }}</h5>
+      <p class="small text-muted mb-2">{{ assessment.description }}</p>
+    </div>    
+
+    <div class="timer col-6 btn-success d-flex justify-content-end" id="timerBox">--:--</div>
+</div>
+
+
+
+
+<div class="layout">
+  <div class="sidebar">
+
+    <div class="d-flex justify-content-between align-items-center">
+      <small>Total Questions: {{ total }}</small>
+      
+    </div>
+
+    <div class="mt-3">
+      
+
+      <!-- Build numbers using attempted_map/marked_map in Python-friendly way -->
+      <div class="mt-3 d-flex flex-wrap" id="qGrid">
+          {% for idx in numbers %}
+              {% with is_attempted=attempted_map|get_item:idx is_marked=marked_map|get_item:idx %}
+                  <a href="{% url 'hiring:candidate-take-question' cc.id idx %}">
+                      <div class="
+                          q-number
+                          {% if idx == qno %} current {% endif %}
+                          {% if is_marked %} marked
+                          {% elif is_attempted %} answered
+                          {% else %} not-answered {% endif %}
+                      ">
+                          {{ idx }}
+                      </div>
+                  </a>
+              {% endwith %}
+          {% endfor %}
+      </div>
+
+
+    </div>
+
+    <div class="mt-3">
+      <form method="post" action="{% url 'hiring:candidate-submit' cc.id %}" id="submitForm">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger w-100">Submit Test</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="question-box">
+    <h5>Question {{ qno }} / {{ total }}</h5>
+    <p class="fw-semibold">{{ question.text }}</p>
+
+    <form method="post" id="answerForm">
+      {% csrf_token %}
+      <input type="hidden" name="remaining_seconds" id="remaining_seconds" value="{{ timer_seconds }}">
+      <input type="hidden" name="jump_to" id="jump_to" value="">
+
+      <div class="mt-3">
+        {% for opt in question.options.all %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="choice" id="opt{{ opt.id }}" value="{{ opt.id }}"
+               {% if request.user and candidate_response and candidate_response.selected_option and candidate_response.selected_option.id == opt.id %} checked {% endif %}>
+            <label class="form-check-label" for="opt{{ opt.id }}">{{ opt.text }}</label>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        {% if qno > 1 %}
+        <button type="button" id="prevBtn" class="btn btn-outline-secondary">Previous</button>
+        {% endif %}
+
+        <button type="button" id="nextBtn" class="btn btn-primary">
+          {% if qno < total %} Save & Next {% else %} Save {% endif %}
+        </button>
+
+        <button type="submit" name="mark" class="btn btn-outline-warning">
+    {% if candidate_response.marked_for_review %}
+        Unmark
+    {% else %}
+        Mark for Review
+    {% endif %}
+</button>
+
+        <button type="submit" id="clearBtn" class="btn btn-outline-secondary">Clear</button>
+
+        <div class="ms-auto d-flex gap-2">
+          <input id="jumpInput" type="number" min="1" max="{{ total }}" class="form-control form-control-sm" placeholder="Jump">
+          <button type="button" id="jumpBtn" class="btn btn-sm btn-secondary">Go</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="mt-3 small text-muted">
+      Tip: Use the navigation numbers to jump. Mark questions for review to revisit.
+    </div>
+  </div>
+</div>
+
+<script>
+// Ensure buttons don't accidentally submit; we will submit with named hidden inputs
+const answerForm = document.getElementById('answerForm');
+const remainingInput = document.getElementById('remaining_seconds');
+
+function submitWithAction(actionInputs) {
+    // actionInputs: object of key -> value to set as hidden inputs
+    // remove previous control fields
+    ['prev','next','mark','clear','jump_to'].forEach(k => {
+        const el = document.getElementById('h_'+k);
+        if (el) el.remove();
+    });
+
+    for (const k in actionInputs) {
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = k;
+        inp.id = 'h_'+k;
+        inp.value = actionInputs[k];
+        answerForm.appendChild(inp);
+    }
+
+    // also add remaining seconds
+    const secs = window.remainingSeconds || parseInt(remainingInput.value) || 0;
+    let rem = document.getElementById('remaining_seconds');
+    if (rem) rem.value = secs;
+
+    answerForm.submit();
+}
+
+// button handlers
+document.getElementById('nextBtn').addEventListener('click', function(){ submitWithAction({'next': '1'}); });
+document.getElementById('prevBtn')?.addEventListener('click', function(){ submitWithAction({'prev': '1'}); });
+document.getElementById('clearBtn').addEventListener('click', function(){ submitWithAction({'clear': '1'}); });
+document.getElementById('jumpBtn').addEventListener('click', function(){
+    const v = parseInt(document.getElementById('jumpInput').value);
+    if (!v || v < 1 || v > {{ total }}) { alert('Invalid question number'); return; }
+    submitWithAction({'jump_to': v});
+});
+
+// TIMER
+let remaining = {{ timer_seconds|default:"1800" }};
+window.remainingSeconds = remaining;
+const timerBox = document.getElementById('timerBox');
+function formatTime(s){ const m = Math.floor(s/60).toString().padStart(2,'0'); const sec = (s%60).toString().padStart(2,'0'); return m+':'+sec;}
+timerBox.textContent = formatTime(remaining);
+const countdown = setInterval(()=> {
+    remaining -= 1;
+    window.remainingSeconds = remaining;
+    if (remaining < 0) {
+        clearInterval(countdown);
+        // Auto submit
+        document.getElementById('submitForm').submit();
+        return;
+    }
+    timerBox.textContent = formatTime(remaining);
+}, 1000);
+
+
+
+</script>
+
+
+
+{% endblock %}

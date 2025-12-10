@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.result-hero {
+  background:#fff; padding:22px; border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.06); margin-bottom:20px;
+}
+.stat-grid { display:flex; gap:12px; flex-wrap:wrap; }
+.stat-card { flex:1 1 140px; background:#f8f9fa; padding:14px; border-radius:10px; text-align:center; }
+.stat-num { font-size:20px; font-weight:700; }
+.q-block { background:#fff; padding:16px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.04); margin-bottom:14px; }
+.opt { padding:10px; border-radius:8px; margin-bottom:8px; border:1px solid #e6e6e6; }
+.opt.correct { background:#198754; color:#fff; border-color:#198754; }
+.opt.wrong { background:#dc3545; color:#fff; border-color:#dc3545; }
+.opt.correct-ghost { background:#e9f7ee; border-color:#cdeed5; }
+.not-answered { color:#6c757d; font-style:italic; }
+</style>
+
+<div class="container mt-4" style="max-width:1000px;">
+
+  <!-- Header / Score -->
+  <div class="result-hero">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h3 class="m-0">{{ cc.name }} - Result</h3>
+        <div class="small text-muted">{{ cc.email }}</div>
+        <div class="small text-muted mt-1">{{ assessment.title }}</div>
+      </div>
+
+      <div class="text-end">
+        <div style="font-size:34px; font-weight:800;">
+          {{ score_percent }}%
+        </div>
+        {% if passed is not None %}
+          {% if passed %}
+            <span class="badge bg-success">PASS</span>
+          {% else %}
+            <span class="badge bg-danger">FAIL</span>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary stats -->
+  <div class="stat-grid mb-4">
+    <div class="stat-card">
+      <div class="stat-num">{{ total }}</div>
+      <div class="small text-muted">Total Questions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ attempted }}</div>
+      <div class="small text-muted">Attempted</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ correct }}</div>
+      <div class="small text-muted">Correct</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ incorrect }}</div>
+      <div class="small text-muted">Incorrect</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ marked }}</div>
+      <div class="small text-muted">Marked for review</div>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Question-wise Review</h5>
+
+  {% for row in question_rows %}
+    {% with q=row.question resp=row.response %}
+      <div class="q-block">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div><strong>Q{{ forloop.counter }}.</strong> {{ q.text }}</div>
+          <div class="small text-muted">Question ID: {{ q.id }}</div>
+        </div>
+
+        {% if not row.selected_option %}
+            <div class="not-answered mb-2">Not Answered</div>
+            <div>
+              <div class="opt opt.correct-ghost"><strong>Correct:</strong> {{ row.correct_text }}</div>
+            </div>
+        {% else %}
+            <div>
+              {% for opt in q.options.all %}
+                {# render selected option and show correct/incorrect states using row data #}
+                {% if row.selected_option and opt.id == row.selected_option.id %}
+                  {% if row.is_correct %}
+                    <div class="opt correct"> {{ opt.text }}</div>
+                  {% else %}
+                    <div class="opt wrong"> {{ opt.text }}</div>
+                  {% endif %}
+                {% else %}
+                  {% if opt.text == row.correct_text %}
+                    <div class="opt opt.correct-ghost">Correct — {{ opt.text }}</div>
+                  {% else %}
+                    <div class="opt">{{ opt.text }}</div>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if resp and resp.marked_for_review %}
+          <div class="small text-warning mt-2">Marked for review</div>
+        {% endif %}
+      </div>
+    {% endwith %}
+  {% endfor %}
+
+</div>
+
+{% endblock %}

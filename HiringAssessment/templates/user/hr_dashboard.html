@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<div class="container py-4">
+
+    <!-- HEADER SECTION -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-secondary">HR Dashboard</h2>
+
+        <a href="{% url 'hiring:create-step1' %}" class="btn btn-primary px-4">
+            + New Hiring Campaign
+        </a>
+    </div>
+
+    <!-- TOP ACTION CARDS -->
+    <div class="row g-4 mb-4">
+
+        <!-- Manage Assessments Card -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h5 class="fw-semibold text-dark">Assessments</h5>
+                    <p class="text-muted small">Create and manage assessment question banks.</p>
+
+                    <a href="{% url 'assessments:list' %}" 
+                       class="btn btn-outline-primary w-100 mt-2">
+                        Open Assessment Builder
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Campaign Card -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h5 class="fw-semibold text-dark">Create Hiring Campaign</h5>
+                    <p class="text-muted small">Start a new campaign and upload candidate lists.</p>
+
+                    <a href="{% url 'hiring:create-step1' %}" 
+                       class="btn btn-outline-success w-100 mt-2">
+                        Start Campaign
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CAMPAIGNS LIST -->
+    <h4 class="fw-bold text-secondary mb-3">Active Hiring Campaigns</h4>
+
+    {% if campaigns %}
+        <div class="row g-4">
+            
+            {% for item in campaigns %}
+            {% with camp=item.obj %}
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-body">
+
+                        <h5 class="fw-bold text-dark">{{ camp.title }}</h5>
+                        <p class="text-muted small">{{ camp.description|truncatewords:12 }}</p>
+
+                        <span class="badge bg-info text-dark">
+                            Created {{ camp.created_at|date:"M d, Y" }}
+                        </span>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between small">
+                            <span>Total Candidates</span>
+                            <strong>{{ item.total_candidates }}</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between small mt-1">
+                            <span>Completed</span>
+                            <strong class="text-success">{{ item.completed_candidates }}</strong>
+                        </div>
+
+                        <a href="{% url 'hiring:campaign-detail' camp.id %}"
+                        class="btn btn-outline-primary w-100 mt-3">
+                            Open Campaign
+                        </a>
+
+
+                    </div>
+
+                </div>
+            </div>
+
+            {% endwith %}
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No hiring campaigns created yet.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

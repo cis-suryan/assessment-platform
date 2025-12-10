@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 420px; margin-top: 50px;">
+    <div class="card p-4">
+
+        <h3 class="text-center mb-4">Sign In</h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger">Invalid username or password</div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary w-100 mt-2">Login</button>
+        </form>
+
+        <!-- ADD THESE LINKS BELOW -->
+        <div class="mt-3 small text-muted text-center">
+            <a href="{% url 'user:signup-hr' %}">Register as HR</a> ·
+            <a href="{% url 'user:signup-candidate' %}">Register as Candidate</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold">{{ object.title }}</h2>
+    <p class="text-muted">{{ object.description }}</p>
+
+    <div class="mb-3">
+        <span class="badge bg-primary">Start: {{ object.start_date }}</span>
+        <span class="badge bg-secondary">End: {{ object.end_date }}</span>
+        <span class="badge bg-info">Created: {{ object.created_at|date:"M d, Y" }}</span>
+    </div>
+
+    <hr>
+
+
+    <div class="row">
+    <h4 class="col-6 fw-bold mb-3">Candidates</h4>
+    <a href="{% url 'hiring:campaign-export' object.id %}" 
+        class="col-6 btn-success d-flex justify-content-end">
+        Export All Results (Excel)
+    </a>
+    </div>
+    
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Score</th>
+                <th>Completed</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for c in candidates %}
+            <tr>
+                <td>{{ c.name }}</td>
+                <td>{{ c.email }}</td>
+
+                <td>
+                    {% if c.status == "pending" %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% elif c.status == "started" %}
+                        <span class="badge bg-info text-dark">Started</span>
+                    {% else %}
+                        <span class="badge bg-success">Completed</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if c.score %} {{ c.score }} %
+                    {% if c.is_passed %}
+                            <span class="badge bg-success ms-2">Pass</span>
+                        {% else %}
+                            <span class="badge bg-danger ms-2">Fail</span>
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                
+
+                <td>{{ c.completed_at|date:"M d, Y H:i" }}</td>
+
+                <td>
+                    {% if c.status == "completed" %}
+                        <a class="btn btn-sm btn-primary"
+                        href="{% url 'hiring:candidate-result' object.id c.id %}">
+                            View
+                        </a>
+
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

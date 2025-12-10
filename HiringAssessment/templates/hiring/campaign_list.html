@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-secondary">Hiring Campaigns</h2>
+
+        <a href="{% url 'hiring:create' %}" class="btn btn-primary px-4">
+            + New Campaign
+        </a>
+    </div>
+
+    {% if campaigns %}
+        <div class="row g-4">
+            {% for camp in campaigns %}
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+
+                            <h5 class="fw-bold text-dark">{{ camp.title }}</h5>
+                            <p class="text-muted small">{{ camp.description|truncatewords:15 }}</p>
+
+                            <div class="mt-3">
+                                <span class="text-muted small">Created:</span>
+                                <span class="fw-semibold">{{ camp.created_at|date:"M d, Y" }}</span>
+                            </div>
+
+                            <hr>
+
+                            <div class="d-flex justify-content-between small">
+                                <span class="text-muted">Candidates</span>
+                                <span class="fw-bold">{{ camp.campaigncandidate_set.count }}</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between small mt-1">
+                                <span class="text-muted">Completed</span>
+                                <span class="fw-bold text-success">
+                                    {{ camp.campaigncandidate_set.filter(status="completed").count }}
+                                </span>
+                            </div>
+
+                            <!-- <a href="{% url 'hiring:detail' camp.id %}" 
+                               class="btn btn-outline-primary w-100 mt-3">
+                                View Details
+                            </a> -->
+
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="alert alert-info">
+            No hiring campaigns created yet.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4" style="max-width:600px">
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h3 class="mb-3">Upload Assessment from Excel</h3>
+
+            <p>
+                <a href="{% url 'assessments:sample-excel' %}" class="btn btn-outline-primary btn-sm">
+                    Download Sample Excel
+                </a>
+            </p>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <label class="form-label">Assessment Title</label>
+                <input type="text" name="title" class="form-control" required />
+
+                <label class="form-label mt-3">Description</label>
+                <textarea class="form-control" name="description"></textarea>
+
+                <label class="form-label mt-3">Upload Excel File</label>
+                <input type="file" name="excel_file" accept=".xlsx,.xls" class="form-control" required>
+
+                <label class="form-label">Duration minutes</label>
+                <input type="number" name="duration_minutes" class="form-control" required />
+
+                 <label class="form-label">Passing score</label>
+                <input type="number" name="passing_score" class="form-control" required />
+
+                
+
+                <button class="btn btn-success w-100 mt-4">Create Assessment</button>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

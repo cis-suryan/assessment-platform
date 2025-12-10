@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 800px;">
+
+    {% include "hiring/wizard_progress.html" with step=3 %}
+
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">Step 3 — Upload Candidates</h2>
+        <p class="text-muted">Upload a list of candidate details using the Excel format provided.</p>
+    </div>
+
+    <div class="card shadow-sm border-0 p-5 rounded-4">
+
+        <!-- Sample Excel section -->
+        <div class="mb-4 text-center">
+            <p class="mb-2 fw-semibold">Need the required format?</p>
+            <a href="{% url 'hiring:sample-excel' %}" class="btn btn-outline-primary">
+                📥 Download Sample Excel
+            </a>
+        </div>
+
+        <!-- Upload UI -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Drag & Drop Upload Box -->
+<div class="upload-box text-center p-5 mb-4 rounded-4 border border-2 border-dashed">
+
+    <img src="{% static 'icons/upload.svg' %}" alt="" width="55" class="mb-3" />
+
+    <h5 class="fw-semibold mb-1">Upload Candidate Excel File</h5>
+    <p class="text-muted small mb-3">
+        Supported format: <strong>.xlsx</strong>
+    </p>
+
+    <label class="btn btn-primary px-4" style="cursor:pointer;">
+        Select File
+        <input id="excelInput" type="file" name="excel_file" accept=".xlsx,.xls" hidden required>
+    </label>
+
+    <!-- File name will display here -->
+    <div id="fileNameBox" class="mt-3 text-primary fw-semibold"></div>
+
+    {% if form.excel_file.errors %}
+        <div class="alert alert-danger mt-3">
+            {{ form.excel_file.errors }}
+        </div>
+    {% endif %}
+</div>
+
+
+            <!-- Back / Next Buttons -->
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'hiring:create-step2' %}" class="btn btn-outline-secondary px-4">
+                    ← Back
+                </a>
+
+                <button class="btn btn-success px-4">
+                    Finish →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<style>
+.upload-box {
+    background: #fafcff;
+    border-color: #d4d8e0 !important;
+    transition: 0.25s;
+}
+.upload-box:hover {
+    background: #f0f6ff;
+    border-color: #7aaeff !important;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+</style>
+
+
+
+<script>
+document.getElementById('excelInput').addEventListener('change', function() {
+    let file = this.files[0];
+    let box = document.getElementById('fileNameBox');
+
+    if (file) {
+        box.innerHTML = "📄 " + file.name;
+    } else {
+        box.innerHTML = "";
+    }
+});
+</script>
+
+{% endblock %}

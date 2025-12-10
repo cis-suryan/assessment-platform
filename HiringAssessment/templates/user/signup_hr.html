@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card card-modern p-4">
+      <h3 class="mb-3">Sign Up (HR)</h3>
+      <form method="post">{% csrf_token %}
+        {{ form|crispy }}
+        <button class="btn btn-success w-100 mt-3">Create HR account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
